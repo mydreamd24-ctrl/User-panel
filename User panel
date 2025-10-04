@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>টেক বাই ashraful — ফাইল আনলক</title>
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --card:#fff;
+    --accent1:linear-gradient(90deg,#ff7a18,#ff4e50);
+    --accent2:linear-gradient(90deg,#06b6d4,#3b82f6);
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Noto Sans Bengali',sans-serif;background:var(--bg);color:#0f172a}
+  header{padding:18px 14px;background:linear-gradient(180deg,#0ea5e9,#3b82f6);color:#fff}
+  header h1{margin:0;font-size:18px;letter-spacing:0.2px}
+  header p{margin:6px 0 0;font-size:13px;opacity:0.95}
+  .wrap{max-width:920px;margin:14px auto;padding:0 12px}
+  .search{display:flex;gap:8px;margin-top:12px}
+  .search input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid rgba(15,23,42,0.08);font-size:15px}
+  .search button{padding:10px 14px;border-radius:12px;border:0;background:transparent;color:#fff;background:var(--accent2);cursor:pointer}
+  h2.section{margin:18px 0 8px;font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,0.06);display:flex;flex-direction:column}
+  .card .media{height:140px;background:#eee;display:flex;align-items:center;justify-content:center}
+  .card .media img{width:100%;height:100%;object-fit:cover}
+  .card .body{padding:12px;flex:1;display:flex;flex-direction:column}
+  .title{font-weight:700;margin:0 0 6px;font-size:15px}
+  .subtitle{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .desc{font-size:13px;color:#374151;margin-bottom:8px;min-height:36px}
+  .progress-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .counter{background:#eef2ff;color:#1e3a8a;padding:6px 10px;border-radius:10px;font-weight:700}
+  .required{margin-left:auto;color:var(--muted);font-size:13px}
+  .actions{display:flex;flex-direction:column;gap:8px}
+  /* Unlock button big & colorful */
+  .unlock-btn{
+    padding:16px 18px;
+    font-size:17px;
+    font-weight:800;
+    border-radius:12px;
+    color:#fff;
+    border:0;
+    cursor:pointer;
+    width:100%;
+    background:linear-gradient(90deg,#f97316,#ef4444);
+    box-shadow:0 8px 20px rgba(239,68,68,0.18);
+    transition:transform .15s ease,box-shadow .15s;
+  }
+  .unlock-btn.small{padding:10px;font-size:14px}
+  .unlock-btn:active{transform:translateY(1px)}
+  .unlocked-area{display:flex;flex-direction:column;gap:8px}
+  pre.codebox{background:#0b1220;color:#e6eef8;padding:12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;white-space:pre-wrap;word-break:break-word}
+  .copy-btn, .download-btn{
+    padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700
+  }
+  .copy-btn{background:#10b981;color:#fff}
+  .download-btn{background:#06b6d4;color:#fff}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}
+  .modal .panel{width:100%;max-width:520px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 20px 40px rgba(2,6,23,0.4)}
+  .modal iframe{width:100%;height:260px;border-radius:10px;border:0}
+  .modal .meta{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .modal .timer{font-weight:800}
+  .modal .btn{margin-top:12px;padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,#06b6d4,#3b82f6);color:#fff;font-weight:800;cursor:pointer}
+  /* empty state */
+  .empty{padding:18px;text-align:center;color:var(--muted);background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.04)}
+  @media (max-width:420px){
+    .card .media{height:120px}
+    .unlock-btn{font-size:16px;padding:14px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>টেক বাই ashraful</h1>
+  <p>বিজ্ঞাপন দেখুন, আনলক করুন এবং বিনামূল্যে ফাইল ডাউনলোড করুন!</p>
+</header>
+
+<div class="wrap">
+  <div class="search">
+    <input id="q" placeholder="ফাইলের জন্য অনুসন্ধান করুন..." />
+    <button id="searchBtn">Search</button>
+  </div>
+
+  <h2 class="section">উপলব্ধ ফাইল</h2>
+
+  <div id="list" class="grid"></div>
+</div>
+
+<!-- Ad Modal -->
+<div id="adModal" class="modal" aria-hidden="true">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>বিজ্ঞাপন দেখুন</strong>
+      <button id="closeModal" style="background:transparent;border:0;font-size:20px;cursor:pointer">✕</button>
+    </div>
+    <div id="videoBox" style="margin-top:10px"></div>
+    <div class="meta">
+      <div>Watching: <span id="timer">0</span>s</div>
+      <div style="margin-left:auto"><small id="adInfo" style="color:var(--muted)"></small></div>
+    </div>
+    <button id="markWatched" class="btn">আমি দেখেছি</button>
+  </div>
+</div>
+
+<script>
+/*
+ Data model stored in localStorage under "snippets"
+ Each item:
+ {
+  id: number,
+  title: string,
+  subtitle?: string,
+  description?: string,
+  image: dataURL or url,
+  code: string,
+  filename: "file.txt",
+  requiredAds: number,
+  adVideoId: "YouTubeID",
+  adDuration: number (seconds)
+ }
+*/
+
+// inject demo items if none exist (so UI shows the exact text you shared)
+function ensureDemoData(){
+  const existing = JSON.parse(localStorage.getItem('snippets')||'[]');
+  if(existing.length) return;
+  const demo = [
+    {
+      id: Date.now()+1,
+      title: "Quiz App (প্রম্পট + কোডিং)",
+      subtitle: "Quiz App (প্রম্পট + কোডিং)",
+      description: "১০ টি এড দেখে আপনার মূল্যবান কোডিং গুলা আনলক করুন ধন্যবাদ ❤️‍🩹",
+      image: "https://via.placeholder.com/800x400.png?text=Quiz+App+Banner",
+      code: "// Quiz App sample code\\nconsole.log('Quiz App');",
+      filename: "quiz_app_code.txt",
+      requiredAds: 10,
+      adVideoId: "dQw4w9WgXcQ",
+      adDuration: 8
+    },
+    {
+      id: Date.now()+2,
+      title: "Namaz app prompt",
+      subtitle: "Namaz app prompt",
+      description: "নামাজের এপ এর প্রম্পট নিন",
+      image: "https://via.placeholder.com/800x400.png?text=Namaz+App+Banner",
+      code: "// Namaz prompt sample\\nconsole.log('Namaz');",
+      filename: "namaz_prompt.txt",
+      requiredAds: 5,
+      adVideoId: "dQw4w9WgXcQ",
+      adDuration: 6
+    }
+  ];
+  localStorage.setItem('snippets', JSON.stringify(demo));
+}
+
+// render list with search
+function renderList(filter=""){
+  const list = document.getElementById('list');
+  const items = JSON.parse(localStorage.getItem('snippets')||'[]')
+    .filter(i => !filter || (i.title+i.subtitle+i.description).toLowerCase().includes(filter.toLowerCase()));
+  list.innerHTML = '';
+  if(!items.length){
+    list.innerHTML = '<div class="empty">উপলব্ধ ফাইল নেই</div>';
+    return;
+  }
+  items.forEach(it => {
+    const views = parseInt(localStorage.getItem('views_'+it.id) || '0',10);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="media"><img src="${it.image}" alt="${escapeHtml(it.title)}" /></div>
+      <div class="body">
+        <div class="title">${escapeHtml(it.title)}</div>
+        <div class="subtitle">${escapeHtml(it.subtitle || '')}</div>
+        <div class="desc">${escapeHtml(it.description || '')}</div>
+        <div class="progress-row">
+          <div class="counter">🔒 ${views}</div>
+          <div class="required">/${it.requiredAds}</div>
+        </div>
+        <div class="actions" id="actions-${it.id}"></div>
+      </div>
+    `;
+    list.appendChild(card);
+
+    const actions = document.getElementById('actions-'+it.id);
+    if(views >= it.requiredAds){
+      // unlocked
+      const unlocked = document.createElement('div');
+      unlocked.className = 'unlocked-area';
+      const pre = document.createElement('pre');
+      pre.className = 'codebox';
+      pre.textContent = it.code;
+      const copy = document.createElement('button');
+      copy.className = 'copy-btn';
+      copy.textContent = 'Copy Code';
+      copy.onclick = ()=>{ navigator.clipboard.writeText(it.code); alert('কোড কপি হয়েছে ✅'); };
+      const dl = document.createElement('a');
+      dl.className = 'download-btn';
+      dl.href = 'data:text/plain;charset=utf-8,'+encodeURIComponent(it.code);
+      dl.download = it.filename || 'code.txt';
+      dl.innerHTML = '<button class="download-btn">Download</button>';
+      unlocked.appendChild(pre); unlocked.appendChild(copy); unlocked.appendChild(dl);
+      actions.appendChild(unlocked);
+    } else {
+      const btn = document.createElement('button');
+      btn.className = 'unlock-btn';
+      btn.textContent = `🔓আনলক করুন (${views}/${it.requiredAds})`;
+      btn.onclick = ()=> openAd(it);
+      actions.appendChild(btn);
+    }
+  });
+}
+
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// AD modal logic
+const modal = document.getElementById('adModal');
+const videoBox = document.getElementById('videoBox');
+const timerEl = document.getElementById('timer');
+const markBtn = document.getElementById('markWatched');
+const closeBtn = document.getElementById('closeModal');
+let adTimerInterval = null;
+let current = null;
+
+function openAd(item){
+  current = item;
+  // embed youtube by ID (no autoplay to be safe)
+  const id = item.adVideoId || 'dQw4w9WgXcQ';
+  videoBox.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0" allow="accelerometer; encrypted-media; picture-in-picture" frameborder="0" allowfullscreen></iframe>`;
+  modal.style.display = 'flex';
+  let t = item.adDuration || 5;
+  timerEl.textContent = t;
+  markBtn.disabled = true;
+  clearInterval(adTimerInterval);
+  adTimerInterval = setInterval(()=> {
+    t--;
+    timerEl.textContent = Math.max(0,t);
+    if(t<=0){
+      clearInterval(adTimerInterval);
+      markBtn.disabled = false;
+    }
+  },1000);
+}
+
+closeBtn.onclick = closeModal;
+function closeModal(){
+  modal.style.display = 'none';
+  videoBox.innerHTML = '';
+  current = null;
+  clearInterval(adTimerInterval);
+  markBtn.disabled = true;
+}
+
+// when user confirms watched
+markBtn.onclick = ()=>{
+  if(!current) return;
+  const key = 'views_'+current.id;
+  let v = parseInt(localStorage.getItem(key) || '0',10);
+  v = Math.min(v+1, current.requiredAds);
+  localStorage.setItem(key, v);
+  closeModal();
+  renderList(document.getElementById('q').value.trim());
+};
+
+// search
+document.getElementById('searchBtn').onclick = ()=> renderList(document.getElementById('q').value.trim());
+document.getElementById('q').addEventListener('keyup', (e)=> { if(e.key==='Enter') renderList(e.target.value.trim()); });
+
+// initialize demo data and render
+ensureDemoData();
+renderList();
+</script>
+</body>
+</html>
